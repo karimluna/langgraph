@@ -142,6 +142,7 @@ from langgraph.pregel._validate import validate_graph, validate_keys
 from langgraph.pregel._write import ChannelWrite, ChannelWriteEntry
 from langgraph.pregel.debug import get_bolded_text, get_colored_text, tasks_w_writes
 from langgraph.pregel.protocol import PregelProtocol, StreamChunk, StreamProtocol
+from langgraph.pregel.scheduler import SchedulerPolicy
 from langgraph.runtime import (
     DEFAULT_RUNTIME,
     BaseUser,
@@ -637,6 +638,9 @@ class Pregel(
 
     cache_policy: CachePolicy | None = None
     """Cache policy to use for all nodes. Can be overridden by individual nodes."""
+
+    scheduler_policy: SchedulerPolicy | None = None
+    """Optional adaptive scheduling policy. When set called once per superstep."""
 
     context_schema: type[ContextT] | None = None
     """Specifies the schema for the context object that will be passed to the workflow."""
@@ -2710,6 +2714,7 @@ class Pregel(
                 migrate_checkpoint=self._migrate_checkpoint,
                 retry_policy=self.retry_policy,
                 cache_policy=self.cache_policy,
+                scheduler_policy=self.scheduler_policy,
                 has_graph_lifecycle_callbacks=bool(graph_callback_manager.handlers),
             ) as loop:
                 emit_graph_lifecycle_events(loop)
@@ -3113,6 +3118,7 @@ class Pregel(
                 migrate_checkpoint=self._migrate_checkpoint,
                 retry_policy=self.retry_policy,
                 cache_policy=self.cache_policy,
+                scheduler_policy=self.scheduler_policy,
                 has_graph_lifecycle_callbacks=bool(graph_callback_manager.handlers),
             ) as loop:
                 await aemit_graph_lifecycle_events(loop)

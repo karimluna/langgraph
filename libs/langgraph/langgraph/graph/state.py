@@ -74,6 +74,7 @@ from langgraph.pregel._write import (
     ChannelWriteEntry,
     ChannelWriteTupleEntry,
 )
+from langgraph.pregel.scheduler import SchedulerPolicy
 from langgraph.types import (
     All,
     CachePolicy,
@@ -1045,6 +1046,7 @@ class StateGraph(Generic[StateT, ContextT, InputT, OutputT]):
         interrupt_after: All | list[str] | None = None,
         debug: bool = False,
         name: str | None = None,
+        scheduler_policy: SchedulerPolicy | None = None,
     ) -> CompiledStateGraph[StateT, ContextT, InputT, OutputT]:
         """Compiles the `StateGraph` into a `CompiledStateGraph` object.
 
@@ -1161,6 +1163,7 @@ class StateGraph(Generic[StateT, ContextT, InputT, OutputT]):
             name=name or "LangGraph",
         )
         compiled._serde_allowlist = serde_allowlist
+        compiled.scheduler_policy = scheduler_policy
 
         compiled.attach_node(START, None)
         for key, node in self.nodes.items():
